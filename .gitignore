@@ -1,0 +1,13 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Neutralinojs (if ever used)
+bin/
+.tmp/
+neutralino.js
+neutralino.d.ts
+neutralino.config.json
+dist/
+extensions/

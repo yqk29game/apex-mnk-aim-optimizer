@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Apex Legends キーボード＆マウス向け AIエイム分析ツール。Gemini AIでプレイ動画を分析し、最適な感度設定を提案します。">
+    <title>Apex MnK Aim Optimizer — Gemini AIエイム分析</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ========== HEADER ========== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="header-logo">
+                <span class="logo-icon">◎</span>
+                <div>
+                    <h1>Apex MnK Aim Optimizer</h1>
+                    <p class="subtitle">Gemini AI によるキーマウエイム分析ツール</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="header-badge">KB&amp;M専用</div>
+                <button class="btn-help" id="btnHelp" title="使い方ガイド">❓</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+
+        <!-- ========== SECTION 1: GEMINI AI ANALYSIS ========== -->
+        <section class="section section-analysis" id="section-analysis">
+            <div class="section-header" onclick="toggleSection('section-analysis')">
+                <h2><span class="section-icon">🎯</span> Gemini AI エイム分析</h2>
+                <span class="collapse-icon">▼</span>
+            </div>
+            <div class="section-body">
+
+                <!-- API Settings -->
+                <div class="card card-api">
+                    <h3>API設定</h3>
+                    <div class="api-row">
+                        <div class="input-group api-key-group">
+                            <label for="apiKey">Gemini APIキー</label>
+                            <div class="api-key-wrapper">
+                                <input type="password" id="apiKey" placeholder="APIキーを入力..." autocomplete="off">
+                                <button class="btn-icon" id="toggleApiKey" title="表示/非表示">👁</button>
+                            </div>
+                            <small class="help-text">
+                                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI
+                                    Studio</a> で無料取得できます
+                            </small>
+                        </div>
+                        <div class="input-group">
+                            <label for="modelSelect">モデル</label>
+                            <select id="modelSelect">
+                                <option value="gemini-2.5-pro">gemini-2.5-pro（安定）</option>
+                                <option value="gemini-2.5-flash" selected>gemini-2.5-flash（最速）</option>
+                                <option value="gemini-2.0-flash">gemini-2.0-flash（高速）</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Video Input -->
+                <div class="card card-video">
+                    <h3>動画入力</h3>
+                    <div class="video-controls">
+                        <button class="btn btn-primary" id="btnScreenCapture">
+                            <span class="btn-icon-left">🖥️</span> 画面共有キャプチャ
+                        </button>
+                        <button class="btn btn-secondary" id="btnUploadVideo">
+                            <span class="btn-icon-left">📁</span> 動画ファイル選択
+                        </button>
+                        <input type="file" id="videoFileInput"
+                            accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden>
+                    </div>
+                    <div class="video-preview-area" id="videoPreviewArea" style="display:none;">
+                        <video id="videoPreview" controls></video>
+                        <div class="video-info" id="videoInfo"></div>
+                    </div>
+                    <button class="btn btn-accent btn-analyze" id="btnAnalyze" disabled>
+                        <span class="btn-icon-left">🚀</span> 15秒録画 &amp; Gemini分析
+                    </button>
+                    <div class="status-bar" id="statusBar" style="display:none;">
+                        <div class="status-steps">
+                            <span class="step" id="step-init">初期化</span>
+                            <span class="step-arrow">→</span>
+                            <span class="step" id="step-upload">アップロード</span>
+                            <span class="step-arrow">→</span>
+                            <span class="step" id="step-process">処理中</span>
+                            <span class="step-arrow">→</span>
+                            <span class="step" id="step-analyze">分析中</span>
+                        </div>
+                        <div class="status-message" id="statusMessage"></div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Result -->
+                <div class="card card-result" id="resultCard" style="display:none;">
+                    <h3>分析結果</h3>
+                    <div class="result-content" id="resultContent"></div>
+                    <div class="pattern-buttons" id="patternButtons"></div>
+                </div>
+
+                <!-- Practice Routine -->
+                <div class="card card-practice" id="practiceCard" style="display:none;">
+                    <h3>🎯 エイム練習メニュー</h3>
+                    <p class="practice-desc">分析結果に基づいて、あなた専用の練習メニューをAIが作成します</p>
+                    <div class="practice-options">
+                        <button class="btn btn-primary" id="btnGenPractice">
+                            <span class="btn-icon-left">🏋️</span> 練習メニューを生成
+                        </button>
+                        <select id="practiceTarget">
+                            <option value="total">総合改善</option>
+                            <option value="tracking">トラッキング強化</option>
+                            <option value="flick">フリック強化</option>
+                            <option value="recoil">リコイル制御</option>
+                            <option value="movement">ムーブメント+エイム</option>
+                        </select>
+                    </div>
+                    <div class="practice-content" id="practiceContent" style="display:none;"></div>
+                </div>
+
+                <!-- Chat -->
+                <div class="card card-chat" id="chatCard" style="display:none;">
+                    <h3>💬 AIコーチとチャット</h3>
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chatInput" placeholder="追加質問や調整要望を入力...">
+                        <button class="btn btn-primary btn-chat-send" id="btnChatSend">送信</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========== SECTION 2: SETTINGS PANEL ========== -->
+        <section class="section section-settings" id="section-settings">
+            <div class="section-header" onclick="toggleSection('section-settings')">
+                <h2><span class="section-icon">⚙️</span> キーマウ設定パネル</h2>
+                <span class="collapse-icon">▼</span>
+            </div>
+            <div class="section-body">
+                <div class="card">
+                    <div class="settings-grid">
+                        <!-- DPI -->
+                        <div class="setting-item">
+                            <label>マウスDPI</label>
+                            <div class="slider-row">
+                                <input type="range" id="sliderDPI" min="100" max="3200" step="50" value="800">
+                                <span class="slider-value" id="valDPI">800</span>
+                            </div>
+                        </div>
+                        <!-- Sensitivity -->
+                        <div class="setting-item">
+                            <label>ゲーム内感度</label>
+                            <div class="slider-row">
+                                <input type="range" id="sliderSens" min="0.2" max="20.0" step="0.1" value="5.0">
+                                <span class="slider-value" id="valSens">5.0</span>
+                            </div>
+                            <small class="setting-hint">Apex設定 → マウス/キーボード → マウス感度</small>
+                        </div>
+                        <!-- ADS Multiplier -->
+                        <div class="setting-item">
+                            <label>ADS感度倍率（共通）</label>
+                            <div class="slider-row">
+                                <input type="range" id="sliderADS" min="0.2" max="2.0" step="0.1" value="1.0">
+                                <span class="slider-value" id="valADS">1.0</span>
+                            </div>
+                            <small class="setting-hint">全スコープ共通の倍率</small>
+                        </div>
+                        <!-- FOV -->
+                        <div class="setting-item">
+                            <label>FOV（視野角）</label>
+                            <div class="slider-row">
+                                <input type="range" id="sliderFOV" min="70" max="110" step="1" value="104">
+                                <span class="slider-value" id="valFOV">104</span>
+                            </div>
+                        </div>
+                        <!-- Mouse Accel -->
+                        <div class="setting-item">
+                            <label>マウス加速 <small
+                                    style="color:var(--text-secondary);text-transform:none;">(Windows設定)</small></label>
+                            <div class="toggle-row">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggleAccel">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span class="toggle-label" id="valAccel">OFF</span>
+                            </div>
+                            <small class="setting-hint">「ポインターの精度を高める」のON/OFF</small>
+                        </div>
+                        <!-- Polling Rate -->
+                        <div class="setting-item">
+                            <label>ポーリングレート (Hz)</label>
+                            <select id="selectPolling">
+                                <option value="125">125 Hz</option>
+                                <option value="250">250 Hz</option>
+                                <option value="500">500 Hz</option>
+                                <option value="1000" selected>1000 Hz</option>
+                                <option value="2000">2000 Hz</option>
+                                <option value="4000">4000 Hz</option>
+                                <option value="8000">8000 Hz</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Per-Optic ADS Multipliers -->
+                    <div class="per-optic-section">
+                        <h4 class="per-optic-title">
+                            <span>スコープ別ADS感度倍率</span>
+                            <button class="btn btn-icon per-optic-toggle" id="btnTogglePerOptic"
+                                title="展開/折りたたみ">▶</button>
+                        </h4>
+                        <small class="setting-hint" style="margin-bottom:8px;display:block;">Apex設定 → マウス/キーボード →
+                            エイムダウンサイト感度（詳細）</small>
+                        <div class="per-optic-grid" id="perOpticGrid" style="display:none;">
+                            <div class="setting-item">
+                                <label>1x スコープ</label>
+                                <div class="slider-row">
+                                    <input type="range" class="per-optic-slider" data-optic="1x" min="0.2" max="2.0"
+                                        step="0.1" value="1.0">
+                                    <span class="slider-value per-optic-val" data-optic="1x">1.0</span>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label>2x スコープ</label>
+                                <div class="slider-row">
+                                    <input type="range" class="per-optic-slider" data-optic="2x" min="0.2" max="2.0"
+                                        step="0.1" value="1.0">
+                                    <span class="slider-value per-optic-val" data-optic="2x">1.0</span>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label>3x スコープ</label>
+                                <div class="slider-row">
+                                    <input type="range" class="per-optic-slider" data-optic="3x" min="0.2" max="2.0"
+                                        step="0.1" value="1.0">
+                                    <span class="slider-value per-optic-val" data-optic="3x">1.0</span>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label>4x-8x スコープ</label>
+                                <div class="slider-row">
+                                    <input type="range" class="per-optic-slider" data-optic="4x8x" min="0.2" max="2.0"
+                                        step="0.1" value="1.0">
+                                    <span class="slider-value per-optic-val" data-optic="4x8x">1.0</span>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label>6x スコープ</label>
+                                <div class="slider-row">
+                                    <input type="range" class="per-optic-slider" data-optic="6x" min="0.2" max="2.0"
+                                        step="0.1" value="1.0">
+                                    <span class="slider-value per-optic-val" data-optic="6x">1.0</span>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label>10x スコープ</label>
+                                <div class="slider-row">
+                                    <input type="range" class="per-optic-slider" data-optic="10x" min="0.2" max="2.0"
+                                        step="0.1" value="1.0">
+                                    <span class="slider-value per-optic-val" data-optic="10x">1.0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- cm/360 Gauge -->
+                    <div class="cm360-display">
+                        <div class="cm360-header">
+                            <div class="cm360-stat">
+                                <span class="cm360-label">cm/360°</span>
+                                <div class="cm360-value" id="cm360Value">—</div>
+                            </div>
+                            <div class="cm360-stat">
+                                <span class="cm360-label">eDPI</span>
+                                <div class="cm360-value edpi-value" id="edpiValue">—</div>
+                            </div>
+                        </div>
+                        <div class="gauge-container">
+                            <div class="gauge-zones">
+                                <span class="zone zone-high">高感度<br>&lt;20cm</span>
+                                <span class="zone zone-mid">中感度<br>20-40cm</span>
+                                <span class="zone zone-low">低感度<br>&gt;40cm</span>
+                            </div>
+                            <div class="gauge-bar">
+                                <div class="gauge-fill" id="gaugeFill"></div>
+                                <div class="gauge-marker gauge-pro-avg" id="gaugeProAvg" title="プロ平均 ~24cm">
+                                    <span class="marker-label">プロ平均</span>
+                                </div>
+                                <div class="gauge-marker gauge-current" id="gaugeCurrent"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== SECTION 3: PROFILE MANAGEMENT ========== -->
+        <section class="section section-profiles" id="section-profiles">
+            <div class="section-header" onclick="toggleSection('section-profiles')">
+                <h2><span class="section-icon">👤</span> プロファイル管理</h2>
+                <span class="collapse-icon">▼</span>
+            </div>
+            <div class="section-body">
+                <div class="card">
+                    <div class="profile-actions">
+                        <div class="profile-save-row">
+                            <input type="text" id="profileName" placeholder="プロファイル名を入力...">
+                            <button class="btn btn-primary" id="btnSaveProfile">💾 保存</button>
+                        </div>
+                        <div class="profile-load-row">
+                            <select id="profileSelect">
+                                <option value="">— プロファイルを選択 —</option>
+                            </select>
+                            <button class="btn btn-secondary" id="btnLoadProfile">📂 ロード</button>
+                            <button class="btn btn-danger" id="btnDeleteProfile">🗑️ 削除</button>
+                        </div>
+                        <div class="profile-io-row">
+                            <button class="btn btn-secondary" id="btnExportProfile">📤 エクスポート</button>
+                            <button class="btn btn-secondary" id="btnImportProfile">📥 インポート</button>
+                            <input type="file" id="importFileInput" accept=".json" hidden>
+                        </div>
+                    </div>
+                    <div class="profile-list" id="profileList"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== SECTION 4: ANALYSIS HISTORY ========== -->
+        <section class="section section-history" id="section-history">
+            <div class="section-header" onclick="toggleSection('section-history')">
+                <h2><span class="section-icon">📊</span> 分析履歴</h2>
+                <span class="collapse-icon">▼</span>
+            </div>
+            <div class="section-body">
+                <div class="card">
+                    <div class="history-list" id="historyList">
+                        <p class="empty-state">まだ分析履歴がありません。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="app-footer">
+        <div class="footer-donate">
+            <p class="donate-text">🙏 このツールが役に立ったら応援お願いします！</p>
+            <div class="donate-paypay">
+                <p class="paypay-label">PayPayで送金</p>
+                <!-- ↓ 自分のPayPay QRコード画像に差し替えてください ↓ -->
+                <img src="paypay_qr.png" alt="PayPay QRコード" class="paypay-qr" id="paypayQr"
+                    onerror="this.style.display='none'">
+                <p class="paypay-hint">↑ QRコードをスキャンしてください</p>
+            </div>
+        </div>
+        <p class="footer-credit">Apex MnK Aim Optimizer v1.0 — キーマウ専用 AI分析ツール</p>
+    </footer>
+
+    <!-- ========== HELP MODAL ========== -->
+    <div class="modal-overlay" id="helpModal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📖 使い方ガイド</h2>
+                <button class="btn-icon modal-close" id="btnCloseHelp">✕</button>
+            </div>
+            <div class="modal-body">
+
+                <div class="help-section">
+                    <h3>🔑 ステップ1: APIキーを取得する（無料・5分）</h3>
+                    <p><strong>「APIキーって何？」</strong> → AIを使うための「合言葉」みたいなものです。無料で作れます！</p>
+                    <ol class="help-steps">
+                        <li><strong>Googleアカウント</strong>でログイン（Gmailのアカウントでok）</li>
+                        <li>下のリンクをクリック 👇<br>
+                            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"
+                                class="help-link">https://aistudio.google.com/apikey</a>
+                        </li>
+                        <li><strong>「APIキーを作成」</strong>ボタンをクリック</li>
+                        <li>プロジェクト選択が出たら → 何でもいいので一番上のを選ぶ</li>
+                        <li><code>AIza...</code> で始まる文字列が表示される → <strong>コピーボタン📋を押す</strong></li>
+                        <li>このツールの上部 <strong>「Gemini APIキー」欄</strong> にペースト（Ctrl+V）するだけ！</li>
+                    </ol>
+                    <div class="help-note">
+                        💡 <strong>料金</strong>: 無料枠が大きいので普通に使う分にはタダです<br>
+                        🔒 <strong>安全性</strong>: キーはあなたのブラウザ内にだけ保存されます
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h3>🎬 ステップ2: プレイ動画を用意する</h3>
+                    <ul class="help-list">
+                        <li><strong>🖥️ 画面共有キャプチャ</strong>: ゲーム画面を直接キャプチャ → 15秒録画してAI分析</li>
+                        <li><strong>📁 動画ファイル選択</strong>: すでに録画した動画（MP4, WebM等）を選択</li>
+                    </ul>
+                    <div class="help-note">
+                        💡 射撃訓練場や実戦の撃ち合いシーンを15〜30秒くらい録画するのがベスト
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h3>🚀 ステップ3: 分析開始！</h3>
+                    <p>「🚀 15秒録画 & Gemini分析」ボタンを押すだけ！AIが自動で：</p>
+                    <ul class="help-list">
+                        <li>エイムの癖を分析</li>
+                        <li>改善ポイントを具体的に提案</li>
+                        <li>最適な感度設定を<strong>3パターン</strong>提案</li>
+                    </ul>
+                    <p>分析後は <strong>パターンボタン（A/B/C）</strong> をクリックするだけで設定が即反映！</p>
+                </div>
+
+                <div class="help-section">
+                    <h3>💬 チャット機能</h3>
+                    <p>分析後に表示されるチャットで、AIコーチに追加質問できます：</p>
+                    <ul class="help-list">
+                        <li>「もう少しローセンシに寄せたい」</li>
+                        <li>「トラッキング重視の設定にして」</li>
+                        <li>「R-301のリコイル制御のコツは？」</li>
+                    </ul>
+                </div>
+
+                <div class="help-section">
+                    <h3>❓ よくある質問</h3>
+                    <dl class="help-faq">
+                        <dt>Q: APIキーにお金はかかる？</dt>
+                        <dd>A: 無料枠が大きいので普通に使う分には0円。</dd>
+                        <dt>Q: 動画はどこかに保存される？</dt>
+                        <dd>A: Gemini APIに一時アップロード → 分析後に自動削除。どこにも残りません。</dd>
+                        <dt>Q: 推奨ブラウザは？</dt>
+                        <dd>A: <strong>Google Chrome</strong> 推奨。Edgeも対応。</dd>
+                    </dl>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
